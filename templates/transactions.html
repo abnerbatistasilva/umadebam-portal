@@ -1,0 +1,15 @@
+    <details>
+      <summary>Movimentações de {{ report_section.title }}</summary>
+      <ul class="statement" role="list">
+        {% for row in report_section.transactions %}
+          {% set is_income = row.kind == 'entradas' %}
+          <li class="statement-entry {{ 'income-row' if is_income else 'expense-row' }}">
+            <div class="statement-label">
+              <strong>{{ row.description }}</strong>
+              <small>{{ row.day or 'Data não informada' }} · {{ 'Entrada' if is_income else 'Saída' }}</small>
+            </div>
+            <strong class="amount">{{ row.cents|brl }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>

@@ -1,0 +1,118 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f6f4; color: #192b25; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1040px; margin: auto; padding: 28px 20px 44px; }
+header { background: #133e34; color: white; padding: 28px; border-radius: 16px; }
+header p, h1 { margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); }
+h2 { font-size: 1.2rem; margin: 0 0 12px; }
+.panel, article { background: white; padding: 20px; border: 1px solid #dce5de; border-radius: 14px; margin-top: 16px; }
+form, .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.filters { margin: 20px 0 0; }
+button, select, input { font: inherit; }
+input { max-width: 100%; }
+button, select { padding: 7px 10px; border-radius: 8px; border: 1px solid #387665; }
+button { color: white; background: #216253; cursor: pointer; }
+a { color: #216253; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+article p { margin: 0 0 4px; }
+article strong { font-size: 1.55rem; }
+.error { color: #982c31; }
+.income-row { color: #17643e; }
+.expense-row { color: #a22932; }
+
+.filters label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters :is(select, button) { min-height: 44px; }
+details { margin-top: 16px; }
+details summary { padding: 10px 0; cursor: pointer; font-weight: 600; }
+.statement { margin: 0; padding: 0; list-style: none; }
+.statement-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid #e2e9e4;
+}
+.statement-label { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.statement-label small { display: block; margin-top: 2px; }
+.amount { margin-left: auto; max-width: 100%; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  main { padding: 14px 12px 24px; }
+  header, .panel, article { padding: 14px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .cards article { margin-top: 0; }
+}
+
+.portal-nav {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+.portal-nav-links { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.portal-nav form { flex: none; margin-left: auto; }
+nav a { color: white; }
+.form-stack { display: grid; justify-items: start; }
+.form-stack label { display: grid; }
+input:not([type=file]) { min-width: 0; max-width: 100%; padding: 6px; }
+.person { border-top: 1px solid #dce5de; margin: 0; }
+.payment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); gap: 10px; }
+.payment-grid div { border: 1px solid #dce5de; border-radius: 8px; padding: 8px; overflow-wrap: anywhere; }
+.payment-grid dd { margin: 0; font-weight: 600; }
+mark { background: #fff1a6; color: #5c4800; }
+.retreat-summary { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.retreat-summary th, .retreat-summary td { text-align: left; padding: 6px 2px; border-bottom: 1px solid #dce5de; overflow-wrap: anywhere; }
+.retreat-summary th:last-child, .retreat-summary td:last-child { text-align: right; }
+
+.portal-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #387665;
+  border-radius: 8px;
+  color: #fff;
+  background: #216253;
+  text-decoration: none;
+}
+nav button { min-height: 44px; }
+.portal-button:hover, nav button:hover { background: #194b3f; }
+.portal-button:focus-visible, nav button:focus-visible { outline: 2px solid #e8af56; outline-offset: 2px; }
+.portal-landing { max-width: 520px; }
+.portal-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 4px solid #f8c914;
+  text-align: center;
+}
+.portal-brand img {
+  display: block;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 2px solid #fff;
+}
+.portal-shortcuts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+.portal-shortcut {
+  min-height: 108px;
+  font-size: 1.35rem;
+  font-weight: 650;
+  background: #204c63;
+  border-color: #6ca5bf;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px #133e341a;
+}
+.portal-shortcut:hover { background: #183d50; }
+.metrics-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.metrics-list article { margin-top: 12px; }
+.metrics-list h3 { margin-top: 0; }
+.metrics-list .retreat-summary { font-size: 1rem; }
+.metrics-list .retreat-summary :is(th, td) { padding: 8px 4px; }

@@ -1,0 +1,79 @@
+{% macro display(field) %}
+  {% if field.pending %}<mark title="Preenchimento pendente">{{ field.text or 'Pendente' }}</mark>
+  {% else %}{{ field.text or '—' }}{% endif %}
+{% endmacro %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>Retiro · UMADEBAM</title>
+</head>
+<body><main>
+  <header><p>UMADEBAM</p><h1>Retiro</h1>{% include "navigation.html" %}</header>
+  {% if report %}
+  <section class="panel">
+    <h2>Inscritos e pagamentos</h2>
+    <form>
+      <label>Nome <input name="nome" value="{{ name }}"></label>
+      <label>Região
+        <select name="regiao">
+          <option value="">Todas</option>
+          {% for item in report.regions %}<option {% if item == region %}selected{% endif %}>{{ item }}</option>{% endfor %}
+        </select>
+      </label>
+      <button>Filtrar</button>
+    </form>
+    <p>{{ people|length }} inscritos na lista. <mark>Amarelo</mark> indica preenchimento pendente.</p>
+    {% for person in people %}
+    <details class="person">
+      <summary>{{ display(person.fields[0]) }}</summary>
+      <dl class="payment-grid">
+        {% for label in ['WhatsApp', 'Região', 'Igreja'] %}
+        <div><dt>{{ label }}</dt><dd>{{ display(person.fields[loop.index]) }}</dd></div>
+        {% endfor %}
+      </dl>
+      <h3>Pagamentos por mês</h3>
+      <dl class="payment-grid">
+        {% for month in report.months %}
+        {% set status = person.months[loop.index0] %}
+        <div><dt>{{ month|capitalize }}</dt><dd class="{{ 'income-row' if status.text == 'PAGO' else 'expense-row' if status.text == 'ATRASO' else '' }}">{{ display(status) }}</dd></div>
+        {% endfor %}
+      </dl>
+    </details>
+    {% endfor %}
+  </section>
+  <section class="panel">
+    <h2>Métricas</h2>
+    <div class="metrics-list">
+      {% for metric in ['REGIÃO', 'PAGAMENTOS', 'IGREJA', 'SEXO'] %}
+        {% for table in report.summaries if table.headers[0]|upper == metric %}
+        <article>
+          <h3>{{ table.headers[0]|capitalize }}</h3>
+          <table class="retreat-summary">
+            <thead><tr><th scope="col">{{ table.headers[0] }}</th><th scope="col">{{ table.headers[1] }}</th></tr></thead>
+            <tbody>{% for row in table.rows %}<tr><td>{{ display(row[0]) }}</td><td>{{ display(row[1]) }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </article>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <section class="panel"><p>Os dados do Retiro estarão disponíveis após a primeira importação.</p></section>
+  {% endif %}
+  {% if current_role == 'admin' %}
+  <section class="panel">
+    <h2>Importar planilha do Retiro</h2>
+    <form method="post" action="{{ url_for('import_retreat') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="file" name="planilha" aria-label="Planilha Excel do Retiro" accept=".xlsx" required>
+      <button>Importar Excel</button>
+    </form>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if imported %}<p role="status">Planilha do Retiro atualizada.</p>{% endif %}
+  </section>
+  {% endif %}
+</main></body>
+</html>

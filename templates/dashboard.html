@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>Tesouraria · UMADEBAM</title>
+</head>
+<body>
+<main>
+  <header><p>UMADEBAM</p><h1>Tesouraria</h1>{% include "navigation.html" %}</header>
+  {% if report %}
+  <section class="panel">
+    <h2>Saldo mais recente · {{ current.title }}</h2>
+    <div class="cards">
+      <article><p>Saldo total</p><strong>{{ current.balance|brl }}</strong></article>
+      <article><p>Pedro(Tesouraria)</p><strong>{{ current.church|brl }}</strong></article>
+      <article><p>Caixa - Espécie</p><strong>{{ current.cash|brl }}</strong></article>
+    </div>
+    <form class="filters" action="{{ url_for('dashboard') }}#balancete">
+      <label>Mês
+        <select name="mes">
+          {% for month in report.months|reverse %}
+          <option value="{{ month.month }}" {% if month == selected %}selected{% endif %}>{{ month.title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button>Consultar</button>
+    </form>
+  </section>
+  <section class="panel" id="balancete">
+    <h2>Balancete mensal · {{ selected.title }}</h2>
+    <div class="cards">
+      <article><p>Entradas</p><strong>{{ selected.income|brl }}</strong></article>
+      <article><p>Saídas</p><strong>{{ selected.expenses|brl }}</strong></article>
+      <article><p>Resultado do mês</p><strong>{{ selected.result|brl }}</strong></article>
+    </div>
+    {% with report_section=selected %}
+      {% include "transactions.html" %}
+    {% endwith %}
+  </section>
+  {% for event in report.events %}
+  <section class="panel">
+    <h2>{{ event.title }}</h2>
+    <div class="cards">
+      <article><p>Entradas</p><strong>{{ event.income|brl }}</strong></article>
+      <article><p>Saídas</p><strong>{{ event.expenses|brl }}</strong></article>
+      <article><p>Resultado</p><strong>{{ event.result|brl }}</strong></article>
+    </div>
+    {% with report_section=event %}
+      {% include "transactions.html" %}
+    {% endwith %}
+  </section>
+  {% endfor %}
+  {% endif %}
+  {% if current_role == "admin" %}
+  <section class="panel">
+    <h2>Importar tesouraria</h2>
+    <p>Envie o Excel com o histórico completo. O painel lê a aba Planilha1.</p>
+    <form action="{{ url_for('import_file') }}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="file" name="planilha" aria-label="Planilha Excel" accept=".xlsx" required>
+      <button>Importar Excel</button>
+    </form>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if imported %}<p role="status">Planilha1 atualizada.</p>{% endif %}
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>
