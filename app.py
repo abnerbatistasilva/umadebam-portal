@@ -2,10 +2,11 @@ from contextlib import closing
 from datetime import date, datetime
 from decimal import Decimal, ROUND_HALF_UP
 import json
+import os
 from pathlib import Path
 import sqlite3
 import unicodedata
-from portal import configure_portal, require_role
+from portal import configure_portal, import_timestamp, require_role
 from zipfile import BadZipFile, ZipFile
 
 from flask import Flask, redirect, render_template, request, url_for
@@ -13,7 +14,8 @@ from openpyxl import load_workbook
 
 app = Flask(__name__)
 app.config.update(MAX_CONTENT_LENGTH=6 * 1024 * 1024,
-                  DATABASE=Path(__file__).with_name("tesouraria.sqlite3"))
+                  DATABASE=os.environ.get("PORTAL_DATABASE", Path(__file__).with_name("tesouraria.sqlite3")),
+                  SHOW_LOGO=Path(__file__).with_name("static").joinpath("logo-umadebam.jpg").is_file())
 MONTHS = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
           "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro")
 
@@ -141,6 +143,7 @@ def import_file():
         return redirect(url_for("dashboard", erro=str(error)))
     except (BadZipFile, OSError, KeyError, SyntaxError, TypeError, IndexError, OverflowError):
         return redirect(url_for("dashboard", erro="Não foi possível ler esse arquivo Excel."))
+    report["imported_at"] = import_timestamp()
     with closing(connect()) as db, db:
         db.execute("INSERT OR REPLACE INTO published_report VALUES (1, ?)",
                    (json.dumps(report, ensure_ascii=False),))

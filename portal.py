@@ -1,4 +1,6 @@
 from contextlib import closing
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from functools import wraps
 import getpass
 import hmac
@@ -27,7 +29,17 @@ def require_role(*roles):
     return decorate
 
 
+def import_timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def format_import_timestamp(value):
+    local = datetime.fromisoformat(value).astimezone(ZoneInfo("America/Sao_Paulo"))
+    return f"{local:%d/%m/%Y às %H:%M} (horário de Brasília)"
+
+
 def configure_portal(app, connect):
+    app.add_template_filter(format_import_timestamp, "import_time")
     app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
                       SESSION_COOKIE_SECURE=os.environ.get("PORTAL_HTTPS") == "1")
     fake_password = generate_password_hash(secrets.token_urlsafe())
@@ -140,6 +152,7 @@ def configure_portal(app, connect):
             report = read_retreat(upload.stream)
         except ValueError as error:
             return redirect(url_for("retreat", erro=str(error)))
+        report["imported_at"] = import_timestamp()
         with closing(portal_db()) as db, db:
             db.execute("INSERT OR REPLACE INTO retreat_report VALUES (1, ?)",
                        (json.dumps(report, ensure_ascii=False),))
