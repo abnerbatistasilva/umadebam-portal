@@ -1,0 +1,9 @@
+<p><strong>Última atualização</strong>
+  {% if report and report.get('imported_at') %}
+    <time datetime="{{ report.imported_at }}">{{ report.imported_at|import_time }}</time>
+  {% elif report %}
+    Horário disponível após a próxima importação.
+  {% else %}
+    Nenhuma planilha importada.
+  {% endif %}
+</p>
