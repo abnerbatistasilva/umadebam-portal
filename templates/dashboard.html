@@ -9,6 +9,7 @@
 <body>
 <main>
   <header><p>UMADEBAM</p><h1>Tesouraria</h1>{% include "navigation.html" %}</header>
+  {% include "last_update.html" %}
   {% if report %}
   <section class="panel">
     <h2>Saldo mais recente · {{ current.title }}</h2>
